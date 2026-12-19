@@ -18,6 +18,12 @@ class CodeStorage {
     };
   }
 
+  Future<String?> loadProfile() async =>
+      (await SharedPreferences.getInstance()).getString('fan_profile');
+
+  Future<void> saveProfile(String name) async =>
+      (await SharedPreferences.getInstance()).setString('fan_profile', name);
+
   Future<void> save(Map<FanButton, String> codes) async =>
       (await SharedPreferences.getInstance()).setString(
           _key, jsonEncode({for (final e in codes.entries) e.key.name: e.value}));

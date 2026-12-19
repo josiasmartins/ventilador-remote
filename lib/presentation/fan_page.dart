@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../domain/fan_button.dart';
-import 'setup_page.dart';
+import 'detect_page.dart';
 import 'fan_controller.dart';
 import 'widgets/code_sheet.dart';
 import 'widgets/fan_key.dart';
@@ -39,13 +39,16 @@ class _FanPageState extends State<FanPage> {
       );
 
   void _openSetup() => Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => SetupPage(controller: _c)));
+      builder: (_) => DetectPage(controller: _c)));
 
   FanKey _key(FanButton b, {bool big = false}) => FanKey(
         button: b,
         configured: _c.isSet(b),
         big: big,
-        onTap: () => _c.press(b),
+        onTap: () async {
+          // Sem código ainda: abre a detecção automática.
+          if (!await _c.press(b)) _openSetup();
+        },
         onLongPress: () => _configure(b),
       );
 
@@ -86,7 +89,7 @@ class _FanPageState extends State<FanPage> {
                             'então não consegue controlar o ventilador.'),
                       ),
                     ),
-                  if (!_c.isSet(FanButton.power))
+                  if (_c.loaded && !_c.isReady)
                     Card(
                       color: AppColors.surfaceHigh,
                       child: Padding(
@@ -94,7 +97,7 @@ class _FanPageState extends State<FanPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Falta ensinar o app a controlar seu ventilador.',
+                            const Text('Toque em Configurar e o app descobre sozinho o seu ventilador (cerca de 2 minutos, só uma vez).',
                                 style: TextStyle(fontSize: 16)),
                             const SizedBox(height: 12),
                             SizedBox(
@@ -102,7 +105,7 @@ class _FanPageState extends State<FanPage> {
                               height: 48,
                               child: FilledButton(
                                 onPressed: _openSetup,
-                                child: const Text('Configurar agora'),
+                                child: const Text('Configurar'),
                               ),
                             ),
                           ],

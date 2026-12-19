@@ -23,3 +23,6 @@ flutter run --release
 flutter test
 ```
 Precisa de celular com emissor infravermelho.
+
+## Banco de códigos
+O app embute códigos de controles de ventilador do projeto [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) (pasta Fans). A tela Configurar testa o Ligar de cada controle até o ventilador reagir.
