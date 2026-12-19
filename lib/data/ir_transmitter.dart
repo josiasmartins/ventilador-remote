@@ -15,7 +15,7 @@ class IrTransmitter {
   }
 
   /// Envia o código [times] vezes seguidas (o controle original repete o quadro).
-  Future<void> send(IrCode code, {int times = 2}) {
+  Future<void> send(IrCode code, {int times = 1}) {
     final p = <int>[...code.pattern];
     for (var i = 1; i < times; i++) {
       p

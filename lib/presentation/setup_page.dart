@@ -56,12 +56,16 @@ class _SetupPageState extends State<SetupPage> {
 
   static String _hex(int v) => v.toRadixString(16).padLeft(2, '0').toUpperCase();
 
-  String _codeText(int a, int c) =>
-      '${_hex(a)}${_hex(~a & 0xFF)}${_hex(c)}${_hex(~c & 0xFF)}';
+  /// Quadro NEC; com endereço fixo (modelo detectado) usa o formato de 48 bits
+  /// do controle: o par comando/inverso é enviado duas vezes.
+  String _codeText(int a, int c) {
+    final cc = '${_hex(c)}${_hex(~c & 0xFF)}';
+    return '${_hex(a)}${_hex(~a & 0xFF)}$cc${widget.fixedAddress != null ? cc : ''}';
+  }
 
   Future<void> _send(int i) async {
     final (a, c) = _candidate(i);
-    await widget.controller.ir.send(IrCode.fromNec(_codeText(a, c)), times: 1);
+    await widget.controller.ir.send(IrCode.fromNec(_codeText(a, c)));
   }
 
   void _start() {

@@ -14,7 +14,7 @@ class IrCode {
   static IrCode? parse(String input) {
     final text = input.trim();
     if (text.isEmpty) return null;
-    final nec = RegExp(r'^(0x)?([0-9a-fA-F]{8})$').firstMatch(text);
+    final nec = RegExp(r'^(0x)?([0-9a-fA-F]{8}|[0-9a-fA-F]{12})$').firstMatch(text);
     if (nec != null) return fromNec(nec.group(2)!);
     final tokens = text.split(RegExp(r'[\s,]+')).where((t) => t.isNotEmpty).toList();
     if (tokens.length > 4 &&
@@ -27,7 +27,7 @@ class IrCode {
 
   static IrCode fromNec(String hex) {
     final bytes = [
-      for (var i = 0; i < 8; i += 2) int.parse(hex.substring(i, i + 2), radix: 16)
+      for (var i = 0; i < hex.length; i += 2) int.parse(hex.substring(i, i + 2), radix: 16)
     ];
     return IrCode(38000, necPattern(bytes));
   }

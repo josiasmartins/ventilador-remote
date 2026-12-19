@@ -43,7 +43,7 @@ class _DetectPageState extends State<DetectPage> {
   }
 
   Future<void> _send(int i) => widget.controller.ir
-      .send(_profiles[i].codeFor(FanButton.power)!, times: 2);
+      .send(_profiles[i].codeFor(FanButton.power)!);
 
   void _start() {
     WakelockPlus.enable();
