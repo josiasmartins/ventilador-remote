@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../domain/fan_button.dart';
-import 'discovery_page.dart';
+import 'setup_page.dart';
 import 'fan_controller.dart';
 import 'widgets/code_sheet.dart';
 import 'widgets/fan_key.dart';
@@ -38,6 +38,9 @@ class _FanPageState extends State<FanPage> {
         builder: (_) => CodeSheet(controller: _c, button: b),
       );
 
+  void _openSetup() => Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => SetupPage(controller: _c)));
+
   FanKey _key(FanButton b, {bool big = false}) => FanKey(
         button: b,
         configured: _c.isSet(b),
@@ -53,10 +56,9 @@ class _FanPageState extends State<FanPage> {
           title: const Text('Ventilador Arno'),
           actions: [
             IconButton(
-              tooltip: 'Descobrir códigos',
-              icon: const Icon(Icons.search),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => DiscoveryPage(controller: _c))),
+              tooltip: 'Configurar ventilador',
+              icon: const Icon(Icons.tune),
+              onPressed: _openSetup,
             ),
           ],
         ),
@@ -84,6 +86,29 @@ class _FanPageState extends State<FanPage> {
                             'então não consegue controlar o ventilador.'),
                       ),
                     ),
+                  if (!_c.isSet(FanButton.power))
+                    Card(
+                      color: AppColors.surfaceHigh,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Falta ensinar o app a controlar seu ventilador.',
+                                style: TextStyle(fontSize: 16)),
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: FilledButton(
+                                onPressed: _openSetup,
+                                child: const Text('Configurar agora'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   Center(child: _key(FanButton.power, big: true)),
                   const SizedBox(height: 32),
@@ -107,8 +132,7 @@ class _FanPageState extends State<FanPage> {
                   ),
                   const SizedBox(height: 32),
                   const Text(
-                    'Segure um botão para colar o código do controle original. '
-                    'O ponto verde mostra os botões já configurados.',
+                    'Ponto verde = botão configurado. Avançado: segure um botão para colar o código.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.white38),
                   ),

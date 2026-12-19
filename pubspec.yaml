@@ -1,4 +1,4 @@
-name: ventilador_remote
+﻿name: ventilador_remote
 description: "A new Flutter project."
 publish_to: 'none'
 version: 0.1.0+1
@@ -11,12 +11,13 @@ dependencies:
     sdk: flutter
   material_ui: ^1.1.0
   shared_preferences: ^2.5.6
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.9.3
+  flutter_launcher_icons: ^0.14.1
 
 flutter:
   uses-material-design: true
@@ -27,3 +28,4 @@ flutter_launcher_icons:
   image_path: assets/icon/icon.png
   adaptive_icon_background: "#0A1014"
   adaptive_icon_foreground: assets/icon/icon_foreground.png
+
