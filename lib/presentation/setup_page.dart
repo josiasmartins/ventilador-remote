@@ -13,9 +13,15 @@ enum _Phase { intro, scanning, refining, done }
 /// Configuração guiada: o app testa códigos NEC; quando o ventilador reage,
 /// o usuário toca em FUNCIONOU e confirma. Um botão por vez, sem colar nada.
 class SetupPage extends StatefulWidget {
-  const SetupPage({super.key, required this.controller});
+  const SetupPage({super.key, required this.controller, this.buttons, this.fixedAddress});
 
   final FanController controller;
+
+  /// Só estes botões (padrão: todos).
+  final List<FanButton>? buttons;
+
+  /// Endereço NEC já conhecido (do modelo detectado): busca só 256 comandos.
+  final int? fixedAddress;
 
   @override
   State<SetupPage> createState() => _SetupPageState();
@@ -23,7 +29,7 @@ class SetupPage extends StatefulWidget {
 
 class _SetupPageState extends State<SetupPage> {
   static const _perSecond = 10;
-  static const _steps = FanButton.values;
+  List<FanButton> get _steps => widget.buttons ?? FanButton.values;
   static const _lag = 4; // códigos de atraso entre o ventilador reagir e o toque
 
   _Phase _phase = _Phase.intro;
@@ -31,17 +37,18 @@ class _SetupPageState extends State<SetupPage> {
   int _index = 0; // próximo candidato a enviar
   int _refine = 0; // candidato em teste na confirmação
   int? _fixedAddress; // depois do primeiro botão, o endereço é conhecido
+  List<int> _commands = [];
   Timer? _timer;
   bool _lastNotFound = false;
 
   FanButton get _button => _steps[_step];
-  int get _total => _fixedAddress == null ? 65536 : 256;
+  int get _total => _fixedAddress == null ? 65536 : _commands.length;
   bool get _running => _timer != null;
 
   /// Ordem da busca: primeiro comandos 0-63 de todos os endereços (os mais
   /// comuns em controles de ventilador), depois o resto.
   (int, int) _candidate(int i) {
-    if (_fixedAddress != null) return (_fixedAddress!, i);
+    if (_fixedAddress != null) return (_fixedAddress!, _commands[i]);
     if (i < 16384) return (i ~/ 64, i % 64);
     final j = i - 16384;
     return (j ~/ 192, 64 + j % 192);
@@ -96,7 +103,10 @@ class _SetupPageState extends State<SetupPage> {
   Future<void> _confirm() async {
     final (a, c) = _candidate(_refine);
     await widget.controller.setCode(_button, _codeText(a, c));
-    _fixedAddress ??= a;
+    if (_fixedAddress == null) {
+      _fixedAddress = a;
+    }
+    _buildCommands();
     _next();
   }
 
@@ -111,6 +121,27 @@ class _SetupPageState extends State<SetupPage> {
       _lastNotFound = false;
       _phase = _Phase.scanning;
     });
+  }
+
+  /// Comandos a testar com endereço fixo: sem os que já são de outros botões,
+  /// começando pelos que seguem o padrão deste controle (dois últimos bits 11).
+  void _buildCommands() {
+    final used = widget.controller.knownCommands();
+    _commands = [for (var c = 0; c < 256; c++) if (!used.contains(c)) c]
+      ..sort((a, b) {
+        final pa = (a & 3) == 3 ? 0 : 1, pb = (b & 3) == 3 ? 0 : 1;
+        return pa != pb ? pa - pb : a - b;
+      });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _fixedAddress = widget.fixedAddress;
+    if (_fixedAddress != null) {
+      _buildCommands();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+    }
   }
 
   @override
@@ -173,7 +204,7 @@ class _SetupPageState extends State<SetupPage> {
         Text(_button.label, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 8),
         Text(
-          _step == 0
+          _fixedAddress == null
               ? 'Toque no botão grande quando o ventilador ligar ou apitar.'
               : 'Toque no botão grande quando "${_button.label}" acontecer no ventilador.',
           style: const TextStyle(color: Colors.white70),
@@ -215,7 +246,11 @@ class _SetupPageState extends State<SetupPage> {
               child: OutlinedButton(
                 onPressed: () {
                   _stop();
-                  _next();
+                  if (widget.buttons != null && _step + 1 >= _steps.length) {
+                    Navigator.pop(context);
+                  } else {
+                    _next();
+                  }
                 },
                 child: const Text('Pular botão'),
               ),

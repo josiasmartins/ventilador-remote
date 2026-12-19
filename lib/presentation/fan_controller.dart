@@ -59,6 +59,32 @@ class FanController extends ChangeNotifier {
     return true;
   }
 
+  /// Decodifica NEC (32 bits, LSB primeiro): (endereço, comando) ou null.
+  static (int, int)? decodeNec(IrCode code) {
+    final p = code.pattern;
+    if (p.length < 66 || p[0] < 7000 || p[0] > 11000) return null;
+    final bits = [for (var i = 0; i < 32; i++) p[3 + i * 2] > 1000 ? 1 : 0];
+    int byte(int k) => [for (var j = 0; j < 8; j++) bits[k * 8 + j] << j].reduce((a, b) => a | b);
+    if ((byte(0) ^ byte(1)) != 255 || (byte(2) ^ byte(3)) != 255) return null;
+    return (byte(0), byte(2));
+  }
+
+  /// Endereço NEC do controle atual (modelo detectado ou códigos salvos).
+  int? get necAddress {
+    for (final b in FanButton.values) {
+      final c = codeFor(b);
+      final d = c == null ? null : decodeNec(c);
+      if (d != null) return d.$1;
+    }
+    return null;
+  }
+
+  /// Comandos NEC já usados pelos botões configurados.
+  Set<int> knownCommands() => {
+        for (final b in FanButton.values)
+          if (codeFor(b) case final c? when decodeNec(c) != null) decodeNec(c)!.$2,
+      };
+
   IrCode? codeFor(FanButton b) {
     final text = codes[b];
     if (text != null) return IrCode.parse(text);

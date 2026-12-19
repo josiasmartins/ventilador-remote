@@ -12,11 +12,13 @@ class FanKey extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     this.big = false,
+    this.label,
   });
 
   final FanButton button;
   final bool configured;
   final bool big;
+  final String? label;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -55,7 +57,7 @@ class FanKey extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Text(button.label, style: const TextStyle(fontSize: 12)),
+        Text(label ?? button.label, style: const TextStyle(fontSize: 12)),
       ],
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../domain/fan_button.dart';
 import 'detect_page.dart';
+import 'setup_page.dart';
 import 'fan_controller.dart';
 import 'widgets/code_sheet.dart';
 import 'widgets/fan_key.dart';
@@ -41,13 +42,23 @@ class _FanPageState extends State<FanPage> {
   void _openSetup() => Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => DetectPage(controller: _c)));
 
-  FanKey _key(FanButton b, {bool big = false}) => FanKey(
+  FanKey _key(FanButton b, {bool big = false, String? label}) => FanKey(
         button: b,
+        label: label,
         configured: _c.isSet(b),
         big: big,
         onTap: () async {
-          // Sem código ainda: abre a detecção automática.
-          if (!await _c.press(b)) _openSetup();
+          if (await _c.press(b)) return;
+          if (!mounted) return;
+          final addr = _c.necAddress;
+          if (addr == null) {
+            _openSetup();
+          } else {
+            // Controle já detectado: só falta achar este botão (~20 s).
+            await Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => SetupPage(
+                    controller: _c, buttons: [b], fixedAddress: addr)));
+          }
         },
         onLongPress: () => _configure(b),
       );
@@ -115,15 +126,19 @@ class _FanPageState extends State<FanPage> {
                   const SizedBox(height: 12),
                   Center(child: _key(FanButton.power, big: true)),
                   const SizedBox(height: 32),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _key(FanButton.speedDown),
-                      const Text('Velocidade',
-                          style: TextStyle(color: Colors.white54)),
-                      _key(FanButton.speedUp),
-                    ],
-                  ),
+                  if (_c.profile != null && !_c.isSet(FanButton.speedDown))
+                    // Este controle tem um único botão que troca a velocidade.
+                    Center(child: _key(FanButton.speedUp, label: 'Velocidade (troca)'))
+                  else
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _key(FanButton.speedDown),
+                        const Text('Velocidade',
+                            style: TextStyle(color: Colors.white54)),
+                        _key(FanButton.speedUp),
+                      ],
+                    ),
                   const SizedBox(height: 32),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -134,6 +149,13 @@ class _FanPageState extends State<FanPage> {
                     ],
                   ),
                   const SizedBox(height: 32),
+                  if (_c.profile != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text('Controle detectado: ${_c.profile!.name}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white54)),
+                    ),
                   const Text(
                     'Ponto verde = botão configurado. Avançado: segure um botão para colar o código.',
                     textAlign: TextAlign.center,
