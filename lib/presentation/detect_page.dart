@@ -114,6 +114,13 @@ class _DetectPageState extends State<DetectPage> {
           'Quando ele ligar, apitar ou mudar, toque no botão grande.',
           style: TextStyle(fontSize: 16, height: 1.4),
         ),
+        if (!widget.controller.hasEmitter)
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: Text('Este celular não tem emissor infravermelho, então o ventilador '
+                'não vai reagir.',
+                style: TextStyle(color: Colors.amber)),
+          ),
         const Spacer(),
         if (_exhausted) ...[
           const Text('Testei todos os controles conhecidos e nenhum reagiu.',
@@ -179,7 +186,9 @@ class _DetectPageState extends State<DetectPage> {
                   child: SizedBox(
                     height: 64,
                     child: FilledButton.tonalIcon(
-                        onPressed: fn, icon: Icon(icon), label: Text(label)),
+                        onPressed: fn,
+                        icon: Icon(icon),
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1))),
                   ),
                 ),
                 if (label != 'Próximo') const SizedBox(width: 12),
