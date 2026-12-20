@@ -30,6 +30,16 @@ class _FanPageState extends State<FanPage> {
     super.dispose();
   }
 
+  /// Segurar o botão: refaz a busca só dele (~20 s) se o controle já foi
+  /// detectado; senão abre a tela de colar código.
+  void _reSearch(FanButton b) {
+    final addr = _c.necAddress;
+    if (addr == null) return _configure(b);
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) =>
+            SetupPage(controller: _c, buttons: [b], fixedAddress: addr)));
+  }
+
   void _configure(FanButton b) => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -60,7 +70,7 @@ class _FanPageState extends State<FanPage> {
                     controller: _c, buttons: [b], fixedAddress: addr)));
           }
         },
-        onLongPress: () => _configure(b),
+        onLongPress: () => _reSearch(b),
       );
 
   @override
@@ -157,7 +167,7 @@ class _FanPageState extends State<FanPage> {
                           style: const TextStyle(color: Colors.white54)),
                     ),
                   const Text(
-                    'Ponto verde = botão configurado. Avançado: segure um botão para colar o código.',
+                    'Ponto verde = botão configurado. Segure um botão para procurar o código dele de novo.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.white38),
                   ),
