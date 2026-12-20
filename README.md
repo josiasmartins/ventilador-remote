@@ -113,8 +113,7 @@ de seus botões.
 - O controle genérico tem **um** botão de velocidade que troca de uma velocidade para a próxima;
   por isso o app mostra "Velocidade (troca)" e não "+" e "−".
 - O botão **Modo** gira por Normal, Natural e Sono, e numa dessas voltas o painel mostra a
-  velocidade; é o comportamento do próprio ventilador (confirmado comparando com o controle
-  original).
+  velocidade; parece ser o comportamento do próprio ventilador (o código é o do controle genérico detectado).
 
 ## Como testar
 
